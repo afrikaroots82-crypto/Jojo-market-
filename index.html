@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique de Chaussures & Sacs</title>
+<style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif;}
+    body {background-color:#f4f4f9; color:#333;}
+		/* Animation de chaque élément de la fiche produit */
+.detail-animate {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+}
+
+.detail-animate.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+		/* Livraison rapide - badge pro */
+.delivery-badge {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 18px;
+    border-radius:30px;
+    background:linear-gradient(135deg, #1d976c, #93f9b9);
+    color:#0b3d2e;
+    font-weight:600;
+    font-size:16px;
+    margin-bottom:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.15);
+    animation: fadeSlideIn 0.8s ease forwards;
+    transform:translateY(10px);
+    opacity:0;
+}
+
+.delivery-icon {
+    font-size:20px;
+    animation: truckMove 1.8s infinite ease-in-out;
+}
+
+/* Animation d’apparition */
+@keyframes fadeSlideIn {
+    to {
+        transform:translateY(0);
+        opacity:1;
+    }
+}
+
+/* Petite animation du camion */
+@keyframes truckMove {
+    0% {transform:translateX(0);}
+    50% {transform:translateX(4px);}
+    100% {transform:translateX(0);}
+}
+
+    /* Boutons stylés */
+    .btn {
+        display:inline-block;
+        padding:15px 30px;
+        border:none;
+        border-radius:50px;
+        font-size:18px;
+        font-weight:bold;
+        cursor:pointer;
+        text-transform:uppercase;
+        background: linear-gradient(45deg, #ff6a00, #ee0979);
+        color:white;
+        transition: 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .btn:hover {transform: translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.3);}
+
+    /* Écran principal */
+    #mainScreen {
+        display:flex;
+        flex-direction:column;
+        min-height:100vh;
+        padding:20px;
+        background:#f4f4f9;
+    }
+    header {
+        display:flex;
+        align-items:center;
+        margin-bottom:5px;
+    }
+    header img {
+        height:60px;
+        margin-right:20px;
+    }
+    header h1 {
+        font-size:24px;
+        color:#333;
+    }
+
+    /* Texte "Vient shop tes wé" sous le titre */
+    #shopText {
+        font-size:14px;
+        font-style:italic;
+        color:#555;
+        margin-bottom:15px;
+        text-align:left;
+    }
+
+    /* Barre de recherche */
+    #searchContainer {
+        margin-bottom:20px;
+        position: relative;
+    }
+    #searchInput {
+        width:100%;
+        padding:15px;
+        border-radius:50px;
+        border:1px solid #ccc;
+        font-size:16px;
+    }
+    #suggestions {
+        position:absolute;
+        top:50px;
+        width:100%;
+        background:white;
+        border:1px solid #ccc;
+        border-radius:10px;
+        max-height:200px;
+        overflow-y:auto;
+        z-index:100;
+    }
+    #suggestions div {
+        padding:10px;
+        cursor:pointer;
+    }
+    #suggestions div:hover {
+        background:#f0f0f0;
+    }
+    #noResult {
+        padding:10px;
+        color:#555;
+        font-style:italic;
+    }
+
+    /* Articles */
+    .articles-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* mobile */
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+/* Tablette */
+@media (min-width: 768px) {
+    .articles-container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Ordinateur */
+@media (min-width: 1024px) {
+    .articles-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+    .article-card {
+        background:white;
+        border-radius:15px;
+        overflow:hidden;
+        box-shadow:0 4px 20px rgba(0,0,0,0.1);
+        cursor:pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        text-align:center;
+    }
+    .article-card:hover {transform: translateY(-5px); box-shadow:0 10px 25px rgba(0,0,0,0.2);}
+    .article-card img {width:100%; height:auto;}
+    .article-info {padding:15px;}
+    .article-info h3 {font-size:18px; margin-bottom:10px;}
+    .article-info p {font-weight:bold; color:#ff3d00;}
+
+    /* Fiche détaillée */
+    #detailScreen {
+        display:none;
+        flex-direction:column;
+        align-items:center;
+        padding:20px;
+        min-height:100vh;
+        background:#f4f4f9;
+    }
+    #detailContent {
+        width:100%;
+        max-width:500px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        background:white;
+        border-radius:15px;
+        padding:20px;
+        box-shadow:0 5px 25px rgba(0,0,0,0.2);
+    }
+    #detailScreen img {
+        width:100%;
+        border-radius:15px;
+        margin-bottom:20px;
+        box-shadow:0 5px 20px rgba(0,0,0,0.2);
+    }
+    #detailScreen h2 {font-size:24px; margin-bottom:10px; text-align:center;}
+    #detailScreen p {font-size:18px; margin-bottom:15px; color:#555; text-align:center;}
+    #detailPrice {font-weight:bold; color:#ff3d00; font-size:20px; margin-bottom:20px;}
+
+    /* WhatsApp bouton */
+    #whatsappBtn {
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        background-color:#25D366;
+        color:white;
+        border:none;
+        border-radius:50px;
+        padding:15px 25px;
+        font-size:18px;
+        cursor:pointer;
+        transition:0.3s;
+        box-shadow:0 5px 15px rgba(0,0,0,0.2);
+        margin-bottom:15px;
+        width:80%;
+        max-width:300px;
+    }
+    #whatsappBtn img {width:25px;}
+    #whatsappBtn:hover {transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.3);}
+
+    /* Retour bouton */
+    #backBtn {
+        background:#555;
+        color:white;
+        width:80%;
+        max-width:300px;
+    }
+</style>
+</head>
+<body>
+
+<!-- Écran principal -->
+<div id="mainScreen">
+    <header>
+        <img src="https://image.noelshack.com/fichiers/2025/50/7/1765747492-img-20251214-wa0083.jpg" alt="Logo">
+        <h1>Nos Articles</h1>
+    </header>
+
+    <div id="shopText">Vient shop tes wé</div>
+
+    <!-- Barre de recherche -->
+    <div id="searchContainer">
+        <input type="text" id="searchInput" placeholder="Rechercher un article...">
+        <div id="suggestions"></div>
+    </div>
+
+    <!-- Liste des articles -->
+    <div class="articles-container" id="articlesContainer">
+        <!-- MAILLOTS -->
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot de football qualité premium, confortable et stylé."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744219-img-20251214-wa0062.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744219-img-20251214-wa0062.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot de football respirant, idéal pour le sport."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744219-img-20251214-wa0059.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744219-img-20251214-wa0059.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot tendance, parfait pour match et sortie."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744262-img-20251214-wa0067.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744262-img-20251214-wa0067.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot football qualité supérieure."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744262-img-20251214-wa0066.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744262-img-20251214-wa0066.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+        <!-- CRAMPONS -->
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons de football professionnels, adhérence maximale."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744467-img-20251214-wa0076.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744467-img-20251214-wa0076.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Chaussures crampons solides et confortables."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744530-img-20251214-wa0075.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744530-img-20251214-wa0075.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons performants pour terrain synthétique et gazon."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765744530-img-20251214-wa0074.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765744530-img-20251214-wa0074.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+        <!-- CRAMPONS -->
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons de football professionnels, solides et performants."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746226-img-20251214-wa0071.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746226-img-20251214-wa0071.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons confortables pour terrain synthétique et gazon."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746226-img-20251214-wa0073.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746226-img-20251214-wa0073.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Chaussures crampons résistantes et stylées."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746261-img-20251214-wa0072.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746261-img-20251214-wa0072.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons légers pour vitesse et précision."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746262-img-20251214-wa0069.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746262-img-20251214-wa0069.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons adaptés aux matchs intensifs."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746298-img-20251214-wa0070.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746298-img-20251214-wa0070.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Crampons Football Pro"
+ data-price="20000 FCFA"
+ data-desc="Crampons premium, durables et confortables."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746323-img-20251214-wa0068.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746323-img-20251214-wa0068.jpg">
+    <div class="article-info">
+        <h3>Crampons Football</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+        <!-- MAILLOTS -->
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot de football respirant et confortable."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746368-img-20251214-wa0064.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746368-img-20251214-wa0064.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot stylé pour sport et sortie."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746395-img-20251214-wa0065.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746395-img-20251214-wa0065.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot léger et agréable à porter."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746412-img-20251214-wa0060.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746412-img-20251214-wa0060.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot football qualité premium."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746429-img-20251214-wa0061.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746429-img-20251214-wa0061.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot idéal pour entraînement et match."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746449-img-20251214-wa0058.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746449-img-20251214-wa0058.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Maillot Football Premium"
+ data-price="10500 FCFA"
+ data-desc="Maillot tendance, très confortable."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746469-img-20251214-wa0057.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746469-img-20251214-wa0057.jpg">
+    <div class="article-info">
+        <h3>Maillot Football</h3>
+        <p>10500 FCFA</p>
+    </div>
+</div>
+        <!-- SNEAKERS -->
+<div class="article-card"
+ data-title="Sneakers Street Pro"
+ data-price="18000 FCFA"
+ data-desc="Sneakers tendance, confortables et stylées pour le quotidien."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746664-img-20251214-wa0037.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746664-img-20251214-wa0037.jpg">
+    <div class="article-info">
+        <h3>Sneakers Street</h3>
+        <p>18000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Urban"
+ data-price="20000 FCFA"
+ data-desc="Sneakers premium avec finition soignée et style urbain."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746689-img-20251214-wa0036.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746689-img-20251214-wa0036.jpg">
+    <div class="article-info">
+        <h3>Sneakers Urban</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Urban"
+ data-price="20000 FCFA"
+ data-desc="Sneakers résistantes, parfaites pour sorties et travail."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746689-img-20251214-wa0038.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746689-img-20251214-wa0038.jpg">
+    <div class="article-info">
+        <h3>Sneakers Urban</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Classique"
+ data-price="15000 FCFA"
+ data-desc="Sneakers simples et élégantes, faciles à assortir."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746717-img-20251214-wa0039.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746717-img-20251214-wa0039.jpg">
+    <div class="article-info">
+        <h3>Sneakers Classique</h3>
+        <p>15000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Classique"
+ data-price="15000 FCFA"
+ data-desc="Chaussures confortables pour usage quotidien."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746717-img-20251214-wa0040.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746717-img-20251214-wa0040.jpg">
+    <div class="article-info">
+        <h3>Sneakers Classique</h3>
+        <p>15000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Street"
+ data-price="18000 FCFA"
+ data-desc="Sneakers streetwear avec design moderne."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746758-img-20251214-wa0041.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746758-img-20251214-wa0041.jpg">
+    <div class="article-info">
+        <h3>Sneakers Street</h3>
+        <p>18000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Street"
+ data-price="18000 FCFA"
+ data-desc="Sneakers solides et stylées pour tous les jours."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746758-img-20251214-wa0043.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746758-img-20251214-wa0043.jpg">
+    <div class="article-info">
+        <h3>Sneakers Street</h3>
+        <p>18000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Essentiel"
+ data-price="13000 FCFA"
+ data-desc="Sneakers accessibles, confort correct et bon style."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746785-img-20251214-wa0042.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746785-img-20251214-wa0042.jpg">
+    <div class="article-info">
+        <h3>Sneakers Essentiel</h3>
+        <p>13000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Essentiel"
+ data-price="13000 FCFA"
+ data-desc="Sneakers simples, idéales pour petit budget."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746785-img-20251214-wa0044.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746785-img-20251214-wa0044.jpg">
+    <div class="article-info">
+        <h3>Sneakers Essentiel</h3>
+        <p>13000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Premium"
+ data-price="20000 FCFA"
+ data-desc="Sneakers haut de gamme, finition premium."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746816-img-20251214-wa0052.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746816-img-20251214-wa0052.jpg">
+    <div class="article-info">
+        <h3>Sneakers Premium</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Premium"
+ data-price="20000 FCFA"
+ data-desc="Sneakers modernes, très résistantes."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746816-img-20251214-wa0051.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746816-img-20251214-wa0051.jpg">
+    <div class="article-info">
+        <h3>Sneakers Premium</h3>
+        <p>20000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Classique"
+ data-price="15000 FCFA"
+ data-desc="Sneakers polyvalentes, confort assuré."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746846-img-20251214-wa0054.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746846-img-20251214-wa0054.jpg">
+    <div class="article-info">
+        <h3>Sneakers Classique</h3>
+        <p>15000 FCFA</p>
+    </div>
+</div>
+
+<div class="article-card"
+ data-title="Sneakers Classique"
+ data-price="15000 FCFA"
+ data-desc="Sneakers confortables et faciles à porter."
+ data-img="https://image.noelshack.com/fichiers/2025/50/7/1765746846-img-20251214-wa0053.jpg">
+    <img src="https://image.noelshack.com/fichiers/2025/50/7/1765746846-img-20251214-wa0053.jpg">
+    <div class="article-info">
+        <h3>Sneakers Classique</h3>
+        <p>15000 FCFA</p>
+    </div>
+</div>
+        <!-- Articles ajoutés ici -->
+        <div class="article-card" data-title="Nike TN Voltage Purple" data-price="16000 FCFA" data-desc="Chaussure Nike TN Voltage Purple, design stylé et confortable pour tous les jours." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765714173-2023-12-11-onl-nike-tn-voltage-purple-striper-800x800-04.jpg">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765714173-2023-12-11-onl-nike-tn-voltage-purple-striper-800x800-04.jpg" alt="Nike TN">
+            <div class="article-info">
+                <h3>Nike TN Voltage Purple</h3>
+                <p>16000 FCFA</p>
+            </div>
+        </div>
+        <div class="article-card" data-title="Vans KNU Skool Black/White" data-price="18000 FCFA" data-desc="Chaussure Vans KNU Skool Black/White, parfaite pour le skate et un style casual." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765714232-vans-knu-skool-black-white-skate-shoes-189550-ca.jpg">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765714232-vans-knu-skool-black-white-skate-shoes-189550-ca.jpg" alt="Vans">
+            <div class="article-info">
+                <h3>Vans KNU Skool</h3>
+                <p>18000 FCFA</p>
+            </div>
+        </div>
+        <div class="article-card" data-title="Asics Gel 1130" data-price="20000 FCFA" data-desc="Chaussure Asics Gel 1130 pour femmes, confort et performance au quotidien." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765716301-sneakers-asics-womens-gel-1130-1202a164-116.jpg">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765716301-sneakers-asics-womens-gel-1130-1202a164-116.jpg" alt="Asics Gel 1130">
+            <div class="article-info">
+                <h3>Asics Gel 1130</h3>
+                <p>20000 FCFA</p>
+            </div>
+        </div>
+        <div class="article-card" data-title="Air Jordan" data-price="20000 FCFA" data-desc="Chaussure Air Jordan iconique, style et confort légendaire." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765716330-6d0f372ab38214ac5b2ff312c55bf08d.jpg">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765716330-6d0f372ab38214ac5b2ff312c55bf08d.jpg" alt="Air Jordan">
+            <div class="article-info">
+                <h3>Air Jordan</h3>
+                <p>20000 FCFA</p>
+            </div>
+        </div>
+        <div class="article-card" data-title="Nike TN Air Max Plus" data-price="16000 FCFA" data-desc="Chaussure Nike TN Air Max Plus, confort et style pour tous les jours." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765716344-air-max-plus.png">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765716344-air-max-plus.png" alt="Nike TN Air Max Plus">
+            <div class="article-info">
+                <h3>Nike TN Air Max Plus</h3>
+                <p>16000 FCFA</p>
+            </div>
+        </div>
+        <div class="article-card" data-title="Eastpak Sac" data-price="18000 FCFA" data-desc="Sac Eastpak, pratique et stylé pour vos déplacements quotidiens." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765716409-1.jpg">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765716409-1.jpg" alt="Eastpak Sac">
+            <div class="article-info">
+                <h3>Eastpak Sac</h3>
+                <p>18000 FCFA</p>
+            </div>
+        </div>
+        <div class="article-card" data-title="Sac Essentiel" data-price="15000 FCFA" data-desc="Sac Essentiel pour homme et femme, pratique, grande capacité et style hip-hop." data-img="https://image.noelshack.com/fichiers/2025/50/7/1765716469-esgentials-sac-dos-noir-blanc-pour-homme-et-femme-hip-hop-d-contract-grande-capacit-tanche.jpg">
+            <img src="https://image.noelshack.com/fichiers/2025/50/7/1765716469-esgentials-sac-dos-noir-blanc-pour-homme-et-femme-hip-hop-d-contract-grande-capacit-tanche.jpg" alt="Sac Essentiel">
+            <div class="article-info">
+                <h3>Sac Essentiel</h3>
+                <p>15000 FCFA</p>
+            		
+            </div>
+        </div>
+    </div>
+</div>
+		
+
+<!-- Fiche détaillée -->
+<div id="detailScreen">
+    <div id="detailContent">
+        <img id="detailImg" src="" alt="">
+        <h2 id="detailTitle"></h2>
+        <p id="detailDesc"></p>
+        <p id="detailPrice"></p>
+    		<!-- Livraison rapide -->
+<div class="delivery-badge">
+    <span class="delivery-icon">🚚</span>
+    <span class="delivery-text">Livraison rapide</span>
+</div>
+        <button id="whatsappBtn">
+            <img src="https://img.icons8.com/?size=100&id=964RahB4l606&format=png&color=000000" alt="WhatsApp"> Contacter le vendeur
+        </button>
+        <button class="btn" id="backBtn">Retour aux articles</button>
+    </div>
+</div>
+
+<script>
+    const mainScreen = document.getElementById('mainScreen');
+    const detailScreen = document.getElementById('detailScreen');
+
+    const articleCards = document.querySelectorAll('.article-card');
+    const detailImg = document.getElementById('detailImg');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailDesc = document.getElementById('detailDesc');
+    const detailPrice = document.getElementById('detailPrice');
+
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    const searchInput = document.getElementById('searchInput');
+    const suggestions = document.getElementById('suggestions');
+
+    let currentArticle = null;
+
+    // Cliquer sur un article
+    function showDetail(card){
+        currentArticle = card; // stocke l'article sélectionné
+        detailImg.src = card.dataset.img;
+        detailTitle.textContent = card.dataset.title;
+        detailDesc.textContent = card.dataset.desc;
+        detailPrice.textContent = card.dataset.price;
+
+        mainScreen.style.display = 'none';
+        detailScreen.style.display = 'flex';
+    }
+
+    articleCards.forEach(card => {
+        card.addEventListener('click', () => showDetail(card));
+    });
+animateDetail(); // 👈 AJOUTE CETTE LIGNE
+    // Retour aux articles
+    backBtn.addEventListener('click', () => {
+        detailScreen.style.display = 'none';
+        mainScreen.style.display = 'flex';
+    });
+
+    // WhatsApp avec message pré-rempli
+    whatsappBtn.addEventListener('click', () => {
+        if(currentArticle){
+            const name = encodeURIComponent(currentArticle.dataset.title);
+            const price = encodeURIComponent(currentArticle.dataset.price);
+            const img = encodeURIComponent(currentArticle.dataset.img);
+            const message = `Salut, je suis intéressé par cet article : ${name} (${price}). Voici l'image : ${img}`;
+            window.open(`https://wa.me/225 01676998?text=${message}`, '_blank');
+        }
+    });
+		// Animation premium à l'ouverture de la fiche produit
+function animateDetail() {
+    const elements = document.querySelectorAll(
+        '#detailImg, #detailTitle, #detailDesc, #detailPrice, .delivery-badge, #whatsappBtn'
+    );
+
+    elements.forEach((el, index) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            el.style.transition = '0.5s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, index * 120);
+    });
+}
+
+    // Barre de recherche avec suggestions
+    const articlesData = Array.from(articleCards).map(card => ({
+        title: card.dataset.title,
+        element: card
+    }));
+
+    searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase();
+        suggestions.innerHTML = '';
+        let matches = articlesData.filter(a => a.title.toLowerCase().includes(query));
+        searchInput.addEventListener('input', () => {
+    // Si l'utilisateur tape un espace, on ferme les suggestions
+    if (searchInput.value.endsWith(' ')) {
+        suggestions.innerHTML = '';
+        return; // on quitte la fonction pour ne pas filtrer
+    }
+
+    const query = searchInput.value.toLowerCase();
+    suggestions.innerHTML = '';
+    let matches = articlesData.filter(a => a.title.toLowerCase().includes(query));
+
+    // Affichage des articles filtrés
+    articleCards.forEach(card => card.style.display = 'none');
+    matches.forEach(m => m.element.style.display = 'block');
+
+    if(query && matches.length === 0){
+        suggestions.innerHTML = `<div id="noResult">Pas d'article pour "${searchInput.value}"</div>`;
+    } else {
+        matches.forEach(m => {
+            const div = document.createElement('div');
+            div.textContent = m.title;
+            div.addEventListener('click', () => {
+                showDetail(m.element);
+                suggestions.innerHTML = '';
+                searchInput.value = '';
+            });
+            suggestions.appendChild(div);
+        });
+    }
+});
+
+        // Affichage des articles filtrés
+        articleCards.forEach(card => card.style.display = 'none');
+        matches.forEach(m => m.element.style.display = 'block');
+
+        if(query && matches.length === 0){
+            suggestions.innerHTML = `<div id="noResult">Pas d'article pour "${searchInput.value}"</div>`;
+        } else {
+            matches.forEach(m => {
+                const div = document.createElement('div');
+                div.textContent = m.title;
+                div.addEventListener('click', () => {
+                    showDetail(m.element);
+                    suggestions.innerHTML = '';
+                    searchInput.value = '';
+                });
+                suggestions.appendChild(div);
+            });
+        }
+    });
+		function animateDetailElements() {
+    const elements = document.querySelectorAll('.detail-animate');
+    elements.forEach((el, index) => {
+        el.classList.remove('show'); // reset
+        setTimeout(() => {
+            el.classList.add('show');
+        }, index * 120); // apparitions décalées
+    });
+}
+</script>
+
+</body>
+</html>
